@@ -1,0 +1,2 @@
+class_8:mycar_start:mycar_urdf:nav_demo:qizhongji:robot_vision:robot_web_bringup:roshomework:rplidar_ros:safepro_task_manager:simple_navigation_goals:tadiao:usb_cam
+-DCATKIN_DEVEL_PREFIX=/home/kian/catkin_ws/devel -DCMAKE_INSTALL_PREFIX=/home/kian/catkin_ws/install -G Unix Makefiles

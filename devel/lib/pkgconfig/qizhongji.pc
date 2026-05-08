@@ -1,0 +1,8 @@
+prefix=/home/kian/catkin_ws/devel
+
+Name: qizhongji
+Description: Description of qizhongji
+Version: 1.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

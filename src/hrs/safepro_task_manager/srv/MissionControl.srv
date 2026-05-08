@@ -1,0 +1,6 @@
+string run_id
+string command
+string waypoint_id
+---
+bool success
+string message

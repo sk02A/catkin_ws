@@ -1,0 +1,15 @@
+<launch>
+  <!-- ROS WebSocket，网页控制小车用 -->
+  <include file="$(find rosbridge_server)/launch/rosbridge_websocket.launch">
+    <arg name="port" value="9091" />
+  </include>
+
+  <!-- 摄像头 MJPEG 视频流，网页查看图像用 -->
+  <node pkg="web_video_server"
+        type="web_video_server"
+        name="web_video_server"
+        output="screen">
+    <param name="port" value="8080" />
+  </node>
+</launch>
+

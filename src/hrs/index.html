@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>safepro-hrs</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./vendor/roslib.min.js"></script>
+  </head>
+  <body>
+    <section class="auth-screen" id="authScreen">
+      <div class="auth-backdrop-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path class="badge-shield" d="M12 2 20 5.2v6.2c0 5-3.1 8.5-8 10.6-4.9-2.1-8-5.6-8-10.6V5.2L12 2Z" />
+          <path class="badge-flame" d="M12 5.4s3.5 3.3 3.5 6.7a3.5 3.5 0 0 1-7 0c0-1.7 1.2-3.3 2.3-4.3.3 1.5 1.2 2.3 1.2 2.3s.9-1.5 0-4.7Z" />
+        </svg>
+      </div>
+
+      <div class="auth-center">
+        <div class="auth-brand">
+          <div class="auth-emblem">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="badge-shield" d="M12 2 20 5.2v6.2c0 5-3.1 8.5-8 10.6-4.9-2.1-8-5.6-8-10.6V5.2L12 2Z" />
+              <path class="badge-flame" d="M12 5.4s3.5 3.3 3.5 6.7a3.5 3.5 0 0 1-7 0c0-1.7 1.2-3.3 2.3-4.3.3 1.5 1.2 2.3 1.2 2.3s.9-1.5 0-4.7Z" />
+              <path class="badge-line" d="M7.2 17.3h9.6M9 19.1h6" />
+            </svg>
+          </div>
+          <h1>safepro-hrs</h1>
+          <p>消防巡检 · 视频回传 · 机器人应急联动</p>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-card-title">
+            <strong>平台登录</strong>
+            <span>消防值守人员入口</span>
+          </div>
+          <div class="auth-tabs">
+            <button id="loginTab" class="auth-tab active" type="button">登录</button>
+            <button id="registerTab" class="auth-tab" type="button">注册</button>
+          </div>
+
+          <form id="loginForm" class="auth-form">
+            <label>
+              账号
+              <input id="loginUsername" type="text" autocomplete="username" placeholder="请输入账号" />
+            </label>
+            <label>
+              密码
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="请输入密码" />
+            </label>
+            <button class="primary-action" type="submit">进入平台</button>
+          </form>
+
+          <form id="registerForm" class="auth-form hidden">
+            <label>
+              注册账号
+              <input id="registerUsername" type="text" autocomplete="username" placeholder="设置登录账号" />
+            </label>
+            <label>
+              注册密码
+              <input id="registerPassword" type="password" autocomplete="new-password" placeholder="至少 6 位" />
+            </label>
+          <label>
+            确认密码
+            <input id="registerConfirm" type="password" autocomplete="new-password" placeholder="再次输入密码" />
+          </label>
+          <label>
+            注册验证码
+            <input id="registerCode" type="text" inputmode="numeric" autocomplete="off" placeholder="请输入验证码" />
+          </label>
+          <button class="primary-action" type="submit">注册并登录</button>
+        </form>
+
+          <div id="authMessage" class="auth-message"></div>
+        </div>
+
+        <div class="auth-feature-row">
+          <div><span>24H</span><strong>消防值守</strong></div>
+          <div><span>ROS</span><strong>机器人联动</strong></div>
+          <div><span>VIDEO</span><strong>实时回传</strong></div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="app-layout hidden" id="appLayout">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="badge-shield" d="M12 2 20 5.2v6.2c0 5-3.1 8.5-8 10.6-4.9-2.1-8-5.6-8-10.6V5.2L12 2Z" />
+              <path class="badge-flame" d="M12 5.4s3.5 3.3 3.5 6.7a3.5 3.5 0 0 1-7 0c0-1.7 1.2-3.3 2.3-4.3.3 1.5 1.2 2.3 1.2 2.3s.9-1.5 0-4.7Z" />
+              <path class="badge-line" d="M7.2 17.3h9.6M9 19.1h6" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">safepro-hrs</div>
+            <div class="brand-subtitle">消防预警平台</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="主导航">
+          <button class="nav-item active" type="button" data-view="dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <path d="M8 12h8M12 8v8" />
+            </svg>
+            综合控制
+          </button>
+          <button class="nav-item" type="button" data-view="monitoring">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="12" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>
+            视频监控
+          </button>
+          <button class="nav-item" type="button" data-view="tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19V7l8-4 8 4v12" />
+              <path d="M9 19v-6h6v6" />
+            </svg>
+            巡检任务
+          </button>
+          <button class="nav-item" type="button" data-view="alerts">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+            </svg>
+            告警中心
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-card">
+            <div class="user-avatar">值</div>
+            <div>
+              <strong id="currentUser">值班人员</strong>
+              <span>消防值守账号</span>
+            </div>
+          </div>
+          <button id="logoutBtn" class="logout-btn" type="button">退出登录</button>
+        </div>
+      </aside>
+
+      <div class="main-wrapper">
+        <header class="header">
+          <div class="header-left">
+            <h1>safepro-hrs</h1>
+            <span class="header-caption">机器人巡检 · 视频回传 · 火情预警 · 远程处置</span>
+          </div>
+          <div class="header-right">
+            <div class="datetime" id="datetime">--</div>
+            <div class="ros-panel">
+              <span class="ros-dot" aria-hidden="true"></span>
+              <span class="status-pill" id="connectionStatus">未连接</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <section class="platform-banner">
+            <img src="./hrs-fire-robot-bg.png" alt="涵锐杉消防机器人产品展示" />
+            <div class="platform-banner-copy">
+              <span id="bannerEyebrow">综合控制台</span>
+              <strong id="bannerTitle">机器人联动、告警预览与设备态势总览</strong>
+              <p id="bannerDescription">集中查看 ROS 连接、控制状态、最新报警和采集证据，适合值守人员进行总览与快速处置。</p>
+            </div>
+          </section>
+
+          <section class="summary-strip">
+            <div class="summary-item">
+              <span>平台状态</span>
+              <strong id="summaryPlatformStatus">未连接</strong>
+            </div>
+            <div class="summary-item">
+              <span>当前视图</span>
+              <strong id="summaryViewName">综合控制</strong>
+            </div>
+            <div class="summary-item">
+              <span>实时报警</span>
+              <strong id="summaryAlarmCount">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>高等级报警</span>
+              <strong id="summaryPriorityCount">0</strong>
+            </div>
+            <div class="summary-item">
+              <span>采集照片</span>
+              <strong id="summaryPhotoCount">0</strong>
+            </div>
+          </section>
+
+          <section class="card connection-card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12a8 8 0 0 1 16 0M7 12a5 5 0 0 1 10 0M10 12a2 2 0 0 1 4 0" />
+                  <path d="M12 14v5" />
+                </svg>
+                设备连接配置
+              </div>
+              <div class="card-actions">
+                <button id="connectBtn" class="control-btn success" type="button">连接 ROS</button>
+                <button id="disconnectBtn" class="control-btn" type="button">断开</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="field-grid">
+                <label>
+                  机器人 IP
+                  <input id="robotIp" type="text" placeholder="例如 192.168.1.20" autocomplete="off" />
+                </label>
+                <label>
+                  rosbridge 端口
+                  <input id="rosPort" type="number" min="1" max="65535" value="9091" />
+                </label>
+                <label>
+                  速度话题
+                  <input id="cmdTopic" type="text" value="/cmd_vel" />
+                </label>
+                <label>
+                  摄像头话题
+                  <input id="cameraTopic" type="text" value="/camera/rgb/image_raw" />
+                </label>
+                <label>
+                  视频端口
+                  <input id="videoPort" type="number" min="1" max="65535" value="8080" />
+                </label>
+                <label>
+                  报警话题
+                  <input id="alarmTopic" type="text" value="/safepro/alarm_events" />
+                </label>
+                <label>
+                  照片话题
+                  <input id="photoTopic" type="text" value="/safepro/photo_events" />
+                </label>
+                <label>
+                  雷达话题
+                  <input id="scanTopic" type="text" value="/scan" />
+                </label>
+              </div>
+              <p class="field-note">报警与采集照片默认按 <code>std_msgs/String</code> 解析，消息体支持 JSON 字符串，照片消息支持 URL 或 base64 字段；雷达点云默认读取 <code>/scan</code>，并结合 <code>/tf</code> 叠加到地图画布；建图、地图、路线和巡检任务由 <code>/safepro/*</code> 服务负责联动。</p>
+              <div class="overview-grid connection-quick-grid">
+                <div class="overview-stat">
+                  <span>推荐接入顺序</span>
+                  <strong>先 ROS，再视频，再任务</strong>
+                </div>
+                <div class="overview-stat">
+                  <span>建议优先核对</span>
+                  <strong>/cmd_vel · /map · /safepro/photo_events</strong>
+                </div>
+                <div class="overview-stat">
+                  <span>异常处理建议</span>
+                  <strong>断开重连后刷新地图与路线列表</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page-views">
+            <section class="page-view active" data-view-panel="dashboard">
+              <section class="content-grid dashboard-grid">
+                <div class="left-column">
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 12h18M12 3v18" />
+                        </svg>
+                        综合态势
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="overview-grid">
+                        <div class="overview-stat">
+                          <span>ROS 通信</span>
+                          <strong id="overviewRosState">等待连接</strong>
+                        </div>
+                        <div class="overview-stat">
+                          <span>视频状态</span>
+                          <strong id="overviewCameraState">等待加载</strong>
+                        </div>
+                        <div class="overview-stat">
+                          <span>报警概览</span>
+                          <strong id="overviewAlarmState">暂无实时报警</strong>
+                        </div>
+                        <div class="overview-stat">
+                          <span>证据采集</span>
+                          <strong id="overviewCaptureState">暂无采集</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 3 4 7v6c0 5 3 8.5 8 10 5-1.5 8-5 8-10V7l-8-4Z" />
+                          <path d="M12 8v5M12 17h.01" />
+                        </svg>
+                        最新报警
+                      </div>
+                      <div class="card-actions">
+                        <span id="dashboardAlarmCountChip" class="count-chip">0 条</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="dashboardAlarmList" class="alarm-list"></div>
+                      <div id="dashboardAlarmEmpty" class="panel-empty">
+                        <strong>等待报警数据</strong>
+                        <span>连接 ROS 并订阅报警话题后显示</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card log-panel">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 5h16M4 12h16M4 19h10" />
+                        </svg>
+                        运行日志
+                      </div>
+                      <button id="clearLogBtn" class="control-btn" type="button">清空</button>
+                    </div>
+                    <div class="card-body">
+                      <pre id="logOutput"></pre>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="right-column">
+                  <section class="card camera-card dashboard-camera-card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2v11Z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        实时视频监控
+                      </div>
+                      <div class="card-actions">
+                        <button id="dashboardStandaloneCaptureBtn" class="control-btn success" type="button">即时拍照</button>
+                        <button id="dashboardOpenMonitoringBtn" class="control-btn" type="button">监控详情</button>
+                        <button id="dashboardLoadCameraBtn" class="control-btn success" type="button">加载视频</button>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="camera-frame compact">
+                        <img id="dashboardCameraStream" alt="综合控制实时监控画面" />
+                        <div id="dashboardCameraEmpty" class="empty-state">
+                          <strong>等待实时监控</strong>
+                          <span>加载视频后可在综合控制界面直接查看现场画面</span>
+                        </div>
+                        <div class="video-label">LIVE / web_video_server</div>
+                      </div>
+                      <div class="camera-meta">
+                        <span>监控状态</span>
+                        <strong id="dashboardCameraState">等待加载</strong>
+                        <span>视频地址</span>
+                        <strong id="dashboardCameraUrlText">等待加载</strong>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card control-card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="5" y="5" width="14" height="14" rx="3" />
+                          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                        </svg>
+                        巡检机器人控制
+                      </div>
+                      <button id="stopBtn" class="control-btn danger" type="button">紧急停止</button>
+                    </div>
+                    <div class="card-body">
+                      <div class="telemetry">
+                        <div class="status-tile">
+                          <span>线速度</span>
+                          <strong id="linearReadout">0.00</strong>
+                          <small>m/s</small>
+                        </div>
+                        <div class="status-tile">
+                          <span>角速度</span>
+                          <strong id="angularReadout">0.00</strong>
+                          <small>rad/s</small>
+                        </div>
+                      </div>
+
+                      <div class="direction-pad" aria-label="机器人方向控制">
+                        <div></div>
+                        <button data-motion="forward" class="dir-btn" title="前进" type="button">▲</button>
+                        <div></div>
+                        <button data-motion="left" class="dir-btn" title="左转" type="button">◀</button>
+                        <button data-motion="stop" class="dir-btn center danger" title="停止" type="button">■</button>
+                        <button data-motion="right" class="dir-btn" title="右转" type="button">▶</button>
+                        <div></div>
+                        <button data-motion="backward" class="dir-btn" title="后退" type="button">▼</button>
+                        <div></div>
+                      </div>
+
+                      <div class="sliders">
+                        <label>
+                          最大线速度
+                          <output id="linearSpeedValue">0.35 m/s</output>
+                          <input id="linearSpeed" type="range" min="0.05" max="1.5" step="0.05" value="0.35" />
+                        </label>
+                        <label>
+                          最大角速度
+                          <output id="angularSpeedValue">1.0 rad/s</output>
+                          <input id="angularSpeed" type="range" min="0.1" max="3.0" step="0.1" value="1.0" />
+                        </label>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card status-card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                        </svg>
+                        运行状态
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="status-grid">
+                        <div class="status-item">
+                          <span>ROS Bridge</span>
+                          <strong id="rosBridgeText">ws://机器人IP:9091</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>控制方式</span>
+                          <strong>按钮 / WASD / 方向键</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>视频服务</span>
+                          <strong>web_video_server</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>报警话题</span>
+                          <strong id="alertTopicText">/safepro/alarm_events</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>照片话题</span>
+                          <strong id="photoTopicText">/safepro/photo_events</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2v11Z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        最新采集照片
+                      </div>
+                      <div class="card-actions">
+                        <span id="dashboardPhotoCountChip" class="count-chip">0 张</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="dashboardPhotoGrid" class="photo-grid compact"></div>
+                      <div id="dashboardPhotoEmpty" class="panel-empty">
+                        <strong>等待采集照片</strong>
+                        <span>接收到现场采集数据后在此快速预览</span>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </section>
+            </section>
+
+            <section class="page-view" data-view-panel="monitoring">
+              <section class="monitor-layout">
+                <div class="monitor-main">
+                  <section class="card camera-card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2v11Z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        实时视频监控
+                      </div>
+                      <div class="card-actions">
+                        <button id="useRgbCamBtn" class="control-btn" type="button">RGB 话题</button>
+                        <button id="useUsbCamBtn" class="control-btn" type="button">USB 话题</button>
+                        <button id="loadCameraBtn" class="control-btn success" type="button">加载视频</button>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="camera-frame">
+                        <img id="cameraStream" alt="消防巡检视频画面" />
+                        <div id="cameraEmpty" class="empty-state">
+                          <strong>等待视频流</strong>
+                          <span>启动 web_video_server 后加载摄像头话题</span>
+                        </div>
+                        <div class="video-label">MJPEG / web_video_server</div>
+                      </div>
+                      <div class="camera-meta">
+                        <span>视频地址</span>
+                        <strong id="cameraUrlText">等待加载</strong>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card monitor-drive-card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="5" y="5" width="14" height="14" rx="3" />
+                          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                        </svg>
+                        建图驾驶控制
+                      </div>
+                      <button id="monitorStopBtn" class="control-btn danger" type="button">紧急停止</button>
+                    </div>
+                    <div class="card-body">
+                      <div class="telemetry">
+                        <div class="status-tile">
+                          <span>线速度</span>
+                          <strong id="monitorLinearReadout">0.00</strong>
+                          <small>m/s</small>
+                        </div>
+                        <div class="status-tile">
+                          <span>角速度</span>
+                          <strong id="monitorAngularReadout">0.00</strong>
+                          <small>rad/s</small>
+                        </div>
+                      </div>
+
+                      <div class="direction-pad" aria-label="建图界面底盘控制">
+                        <div></div>
+                        <button data-motion="forward" class="dir-btn" title="前进" type="button">前</button>
+                        <div></div>
+                        <button data-motion="left" class="dir-btn" title="左转" type="button">左</button>
+                        <button data-motion="stop" class="dir-btn center danger" title="停止" type="button">停</button>
+                        <button data-motion="right" class="dir-btn" title="右转" type="button">右</button>
+                        <div></div>
+                        <button data-motion="backward" class="dir-btn" title="后退" type="button">后</button>
+                        <div></div>
+                      </div>
+
+                      <div class="sliders monitor-drive-sliders">
+                        <label>
+                          最大线速度
+                          <output id="monitorLinearSpeedValue">0.35 m/s</output>
+                          <input id="monitorLinearSpeed" type="range" min="0.05" max="1.5" step="0.05" value="0.35" />
+                        </label>
+                        <label>
+                          最大角速度
+                          <output id="monitorAngularSpeedValue">1.0 rad/s</output>
+                          <input id="monitorAngularSpeed" type="range" min="0.1" max="3.0" step="0.1" value="1.0" />
+                        </label>
+                      </div>
+
+                      <p class="field-note">支持按钮长按控制，也支持键盘 <code>W/A/S/D</code> 和方向键。建图时可直接在此界面驱动小车移动。</p>
+                    </div>
+                  </section>
+
+                  <section class="card capture-action-card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 5v14M5 12h14" />
+                          <path d="M20 7v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3l1-2h4l1 2h3a2 2 0 0 1 2 2Z" />
+                        </svg>
+                        人工拍照确认
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="status-grid capture-summary-grid">
+                        <div class="status-item">
+                          <span>当前任务</span>
+                          <strong id="missionPhotoRouteText">等待任务</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>当前点位</span>
+                          <strong id="missionPhotoWaypointText">等待任务</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>拍照状态</span>
+                          <strong id="missionPhotoStateText">未进入拍照点</strong>
+                        </div>
+                      </div>
+                      <div class="capture-action-row">
+                        <button id="takeMissionPhotoBtn" class="control-btn success wide-action" type="button">人工拍照并等待回传</button>
+                        <button id="monitorStandaloneCaptureBtn" class="control-btn success wide-action" type="button">即时拍照</button>
+                      </div>
+                      <p id="missionPhotoHint" class="field-note">到达拍照点后点击此按钮，向 <code>/safepro/photo_capture_request</code> 发送拍照请求。</p>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 6h16v12H4z" />
+                          <path d="m8 10 2 2 4-4" />
+                        </svg>
+                        采集数据照片
+                      </div>
+                      <div class="card-actions">
+                        <span id="monitorPhotoCountChip" class="count-chip">0 张</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="monitorPhotoGrid" class="photo-grid"></div>
+                      <div id="monitorPhotoEmpty" class="panel-empty">
+                        <strong>等待采集照片</strong>
+                        <span>当前监控页会展示最新的现场照片和关联证据</span>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="monitor-side">
+                  <section class="card map-workspace-card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3V6Z" />
+                          <path d="M9 3v15M15 6v15" />
+                        </svg>
+                        建图与定位工作台
+                      </div>
+                      <div class="card-actions">
+                        <span id="monitorMapModeChip" class="count-chip">待命</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="map-toolbar">
+                        <button id="startMappingBtn" class="control-btn success" type="button">开始建图</button>
+                        <button id="stopMappingBtn" class="control-btn" type="button">结束建图</button>
+                        <button id="saveMapBtn" class="control-btn" type="button">保存地图</button>
+                        <button id="loadMapBtn" class="control-btn" type="button">读取地图</button>
+                        <button id="setInitialPoseBtn" class="control-btn" type="button">设置初始位姿</button>
+                        <button id="navigateToBtn" class="control-btn success" type="button">导航到此处</button>
+                        <button id="cancelNavGoalBtn" class="control-btn danger" type="button">取消导航</button>
+                        <button id="refreshWorkbenchBtn" class="control-btn" type="button">刷新列表</button>
+                      </div>
+                      <div class="map-toolbar secondary">
+                        <button id="newRouteBtn" class="control-btn" type="button">新建路线</button>
+                        <button id="appendWaypointModeBtn" class="control-btn" type="button">点选路径点</button>
+                        <button id="saveRouteBtn" class="control-btn" type="button">保存路线</button>
+                        <button id="startMissionBtn" class="control-btn success" type="button">启动巡检</button>
+                        <button id="missionPauseBtn" class="control-btn" type="button">暂停</button>
+                        <button id="missionResumeBtn" class="control-btn" type="button">继续</button>
+                        <button id="missionCancelBtn" class="control-btn danger" type="button">取消</button>
+                        <button id="missionSkipPhotoBtn" class="control-btn" type="button">跳过拍照</button>
+                      </div>
+                      <div class="map-form-grid">
+                        <label>
+                          地图名称
+                          <input id="monitorMapNameInput" type="text" placeholder="例如 factory-1f" autocomplete="off" />
+                        </label>
+                        <label>
+                          地图列表
+                          <select id="monitorMapSelect"></select>
+                        </label>
+                        <label>
+                          路线名称
+                          <input id="monitorRouteNameInput" type="text" placeholder="例如 A线" autocomplete="off" />
+                        </label>
+                        <label>
+                          路线列表
+                          <select id="monitorRouteSelect"></select>
+                        </label>
+                      </div>
+                      <div class="map-meta-grid">
+                        <div>
+                          <span>交互模式</span>
+                          <strong id="monitorInteractionModeText">普通查看</strong>
+                        </div>
+                        <div>
+                          <span>地图状态</span>
+                          <strong id="monitorMapStatusText">等待连接</strong>
+                        </div>
+                        <div>
+                          <span>机器人位姿</span>
+                          <strong id="monitorRobotPoseText">等待定位</strong>
+                        </div>
+                        <div>
+                          <span>导航状态</span>
+                          <strong id="monitorNavStatusText">待命</strong>
+                        </div>
+                        <div>
+                          <span>目标距离</span>
+                          <strong id="monitorNavDistanceText">—</strong>
+                        </div>
+                        <div>
+                          <span>雷达点云</span>
+                          <strong id="monitorLidarStatusText">等待 /scan</strong>
+                        </div>
+                      </div>
+                      <div class="map-stage" id="monitorMapStage">
+                        <canvas id="monitorMapCanvas"></canvas>
+                        <div id="monitorMapEmpty" class="panel-empty overlay-empty">
+                          <strong>等待地图数据</strong>
+                          <span>连接 ROS 并订阅 <code>/map</code> 后，这里会显示 2D 地图与机器人位置</span>
+                        </div>
+                      </div>
+                      <p id="monitorMapHint" class="field-note">普通查看模式会展示地图、机器人位姿和雷达点云；设置初始位姿和点选路径点模式下，按下并拖动可确定朝向。</p>
+                      <div class="status-grid">
+                        <div class="status-item">
+                          <span>地图信息</span>
+                          <strong id="monitorMapInfoText">等待 /map</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>当前地图</span>
+                          <strong id="monitorActiveMapText">未加载</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>雷达话题</span>
+                          <strong id="monitorScanTopicText">/scan</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 3 4 7v6c0 5 3 8.5 8 10 5-1.5 8-5 8-10V7l-8-4Z" />
+                          <path d="M12 8v5M12 17h.01" />
+                        </svg>
+                        巡检任务状态
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="overview-grid two-up">
+                        <div class="overview-stat">
+                          <span>待处置报警</span>
+                          <strong id="monitorAlertCount">0</strong>
+                        </div>
+                        <div class="overview-stat">
+                          <span>高等级报警</span>
+                          <strong id="monitorCriticalCount">0</strong>
+                        </div>
+                      </div>
+                      <div class="mission-state-row">
+                        <span>任务状态</span>
+                        <span id="monitorMissionStateChip" class="severity-chip severity-normal">待命</span>
+                      </div>
+                      <div class="overview-grid two-up mission-heading-grid">
+                        <div class="overview-stat">
+                          <span>当前任务</span>
+                          <strong id="monitorMissionRouteText">未启动</strong>
+                        </div>
+                        <div class="overview-stat">
+                          <span>运行模式</span>
+                          <strong id="monitorMissionModeText">待命</strong>
+                        </div>
+                      </div>
+                      <div class="status-grid mission-status-grid">
+                        <div class="status-item">
+                          <span>当前地图</span>
+                          <strong id="monitorMissionMapText">未加载</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>Run ID</span>
+                          <strong id="monitorMissionRunIdText">-</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>当前点位</span>
+                          <strong id="monitorMissionWaypointText">-</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>任务进度</span>
+                          <strong id="monitorMissionProgressText">0 / 0</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>任务消息</span>
+                          <strong id="monitorMissionMessageText">等待任务</strong>
+                        </div>
+                      </div>
+                      <div class="mini-meta-grid">
+                        <div>
+                          <span>最近报警</span>
+                          <strong id="monitorLastAlarmAt">等待接收</strong>
+                        </div>
+                        <div>
+                          <span>最近采集</span>
+                          <strong id="monitorLatestCapture">等待接收</strong>
+                        </div>
+                      </div>
+                      <div id="monitorAlarmList" class="alarm-list"></div>
+                      <div id="monitorAlarmEmpty" class="panel-empty">
+                        <strong>等待实时报警</strong>
+                        <span>连接 ROS 并订阅报警话题后显示</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M21 15V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10" />
+                          <path d="m3 16 3-3 3 3 4-4 5 5" />
+                        </svg>
+                        照片详情
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="monitorPhotoDetailEmpty" class="panel-empty">
+                        <strong>点击照片查看详情</strong>
+                        <span>这里会展示采集时间、位置、类型和补充说明</span>
+                      </div>
+                      <div id="monitorPhotoDetailPanel" class="detail-panel hidden">
+                        <div class="detail-image-wrap">
+                          <img id="monitorPhotoDetailImage" alt="采集照片详情" />
+                        </div>
+                        <div class="detail-copy">
+                          <strong id="monitorPhotoDetailTitle"></strong>
+                          <div class="detail-meta-list">
+                            <div><span>采集时间</span><strong id="monitorPhotoDetailCapturedAt"></strong></div>
+                            <div><span>采集位置</span><strong id="monitorPhotoDetailLocation"></strong></div>
+                            <div><span>照片类型</span><strong id="monitorPhotoDetailType"></strong></div>
+                            <div><span>数据来源</span><strong id="monitorPhotoDetailSource"></strong></div>
+                          </div>
+                          <p id="monitorPhotoDetailNote" class="detail-note"></p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 4h16v16H4z" />
+                          <path d="M8 8h8M8 12h8M8 16h5" />
+                        </svg>
+                        路径点列表与 ROS 接入
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="route-draft-head">
+                        <span>路径点清单</span>
+                        <span id="monitorRoutePointCountChip" class="count-chip">0 个</span>
+                      </div>
+                      <div class="status-grid route-draft-grid">
+                        <div class="status-item">
+                          <span>编辑路线</span>
+                          <strong id="monitorRouteDraftText">未创建</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>绑定地图</span>
+                          <strong id="monitorRouteMapText">未加载地图</strong>
+                        </div>
+                      </div>
+                      <div id="monitorWaypointList" class="waypoint-list"></div>
+                      <div id="monitorWaypointEmpty" class="panel-empty">
+                        <strong>等待路径点</strong>
+                        <span>先读取地图，再点击"新建路线"或"点选路径点"进入地图选点模式</span>
+                      </div>
+                      <div class="status-grid">
+                        <div class="status-item">
+                          <span>报警订阅</span>
+                          <strong id="monitorAlarmTopicText">/safepro/alarm_events</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>照片订阅</span>
+                          <strong id="monitorPhotoTopicText">/safepro/photo_events</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>消息格式</span>
+                          <strong>std_msgs/String → JSON</strong>
+                        </div>
+                        <div class="status-item">
+                          <span>照片字段</span>
+                          <strong>url / imageUrl / base64</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </section>
+            </section>
+
+            <section class="page-view" data-view-panel="tasks">
+              <section class="content-grid task-page-layout">
+                <div class="task-page-main">
+                  <section class="card task-actions-card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
+                        快速操作
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="task-action-grid">
+                        <button id="taskJumpMappingBtn" class="task-action-btn" type="button">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3V6Z"/></svg>
+                          <span>视频监控工作台</span>
+                          <small>建图、定位、路线编辑</small>
+                        </button>
+                        <button id="taskJumpDashboardBtn" class="task-action-btn" type="button">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12h8M12 8v8"/></svg>
+                          <span>综合控制</span>
+                          <small>ROS 连接与设备控制</small>
+                        </button>
+                        <button id="taskJumpAlertsBtn" class="task-action-btn" type="button">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3 8.5 8 10 5-1.5 8-5 8-10V7l-8-4Z"/></svg>
+                          <span>告警中心</span>
+                          <small>查看报警与处置状态</small>
+                        </button>
+                        <button id="taskRefreshBtn" class="task-action-btn" type="button">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+                          <span>刷新任务状态</span>
+                          <small>重新获取地图与路线</small>
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 3 4 7v6c0 5 3 8.5 8 10 5-1.5 8-5 8-10V7l-8-4Z" />
+                          <path d="M12 8v5M12 17h.01" />
+                        </svg>
+                        任务实时状态
+                      </div>
+                      <div class="card-actions">
+                        <span id="taskMissionStateChip" class="severity-chip severity-normal">待命</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="task-status-dashboard">
+                        <div class="task-status-hero">
+                          <div class="task-mode-badge" id="taskModeBadge">等待任务</div>
+                          <strong id="taskRouteTitle">未启动巡检</strong>
+                          <p id="taskMissionMessage">连接 ROS 后可在视频监控页启动巡检任务</p>
+                        </div>
+                        <div class="task-progress-section">
+                          <div class="task-progress-header">
+                            <span>巡检进度</span>
+                            <strong id="taskProgressText">0 / 0</strong>
+                          </div>
+                          <div class="task-progress-bar">
+                            <div class="task-progress-fill" id="taskProgressFill" style="width: 0%"></div>
+                          </div>
+                        </div>
+                        <div class="task-status-grid">
+                          <div class="task-status-item">
+                            <span>运行模式</span>
+                            <strong id="taskModeText">待命</strong>
+                          </div>
+                          <div class="task-status-item">
+                            <span>当前地图</span>
+                            <strong id="taskMapText">未加载</strong>
+                          </div>
+                          <div class="task-status-item">
+                            <span>Run ID</span>
+                            <strong id="taskRunIdText">-</strong>
+                          </div>
+                          <div class="task-status-item">
+                            <span>当前点位</span>
+                            <strong id="taskWaypointText">-</strong>
+                          </div>
+                          <div class="task-status-item">
+                            <span>导航状态</span>
+                            <strong id="taskNavStatusText">待命</strong>
+                          </div>
+                          <div class="task-status-item">
+                            <span>拍照状态</span>
+                            <strong id="taskPhotoStateText">等待任务</strong>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 5h16M4 12h16M4 19h10" />
+                        </svg>
+                        路径点进度
+                      </div>
+                      <div class="card-actions">
+                        <span id="taskWaypointCount" class="count-chip">0 个</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="taskWaypointList" class="task-waypoint-progress"></div>
+                      <div id="taskWaypointEmpty" class="panel-empty">
+                        <strong>暂无路径点</strong>
+                        <span>请先到视频监控页创建路线并启动巡检</span>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="task-page-side">
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M9 11 12 14 22 4" />
+                          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                        </svg>
+                        任务执行日志
+                      </div>
+                      <button id="taskClearLogBtn" class="control-btn" type="button">清空</button>
+                    </div>
+                    <div class="card-body">
+                      <div id="taskLogList" class="task-log-list"></div>
+                      <div id="taskLogEmpty" class="panel-empty">
+                        <strong>暂无执行记录</strong>
+                        <span>每次启动、暂停、继续、完成巡检任务时自动记录</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <details class="card task-ref-card">
+                    <summary class="task-ref-summary">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+                      <span>异常处置参考</span>
+                    </summary>
+                    <div class="task-ref-body">
+                      <div class="task-check-item">
+                        <span class="task-check-icon">A</span>
+                        <div class="task-check-copy">
+                          <strong>连接失败或频繁断开</strong>
+                          <span>优先检查机器人 IP、<code>9091</code> 端口、浏览器跨网段访问情况，以及机器人端 ROS WebSocket 是否已正确启动。</span>
+                        </div>
+                      </div>
+                      <div class="task-check-item">
+                        <span class="task-check-icon">B</span>
+                        <div class="task-check-copy">
+                          <strong>地图不显示或定位漂移</strong>
+                          <span>确认 <code>/map</code> 有数据、地图已正确加载，并重新执行"设置初始位姿"；若仍异常，先停止任务再重新定位。</span>
+                        </div>
+                      </div>
+                      <div class="task-check-item">
+                        <span class="task-check-icon">C</span>
+                        <div class="task-check-copy">
+                          <strong>任务停在拍照点不继续</strong>
+                          <span>检查是否已点击人工拍照按钮，以及机器人端是否向 <code>/safepro/photo_events</code> 回传了匹配的任务和点位信息。</span>
+                        </div>
+                      </div>
+                      <div class="task-check-item">
+                        <span class="task-check-icon">D</span>
+                        <div class="task-check-copy">
+                          <strong>报警有记录但没有照片</strong>
+                          <span>确认照片消息内包含 <code>url</code>、<code>imageUrl</code> 或 <code>base64</code> 字段，同时检查本地照片数据库服务是否正常写入。</span>
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+
+                  <details class="card task-ref-card">
+                    <summary class="task-ref-summary">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span>运行前检查清单</span>
+                    </summary>
+                    <div class="task-ref-body">
+                      <div class="task-check-item">
+                        <span class="task-check-icon">1</span>
+                        <div class="task-check-copy">
+                          <strong>网络连通正常</strong>
+                          <span>浏览器与机器人处于同一局域网，IP 和端口均可访问。</span>
+                        </div>
+                      </div>
+                      <div class="task-check-item">
+                        <span class="task-check-icon">2</span>
+                        <div class="task-check-copy">
+                          <strong>ROS 基础服务已启动</strong>
+                          <span><code>rosbridge_server</code>、<code>web_video_server</code>、底盘、定位、导航、相机节点。</span>
+                        </div>
+                      </div>
+                      <div class="task-check-item">
+                        <span class="task-check-icon">3</span>
+                        <div class="task-check-copy">
+                          <strong>核心话题有数据</strong>
+                          <span><code>/cmd_vel</code>、<code>/map</code>、<code>/amcl_pose</code>、<code>/safepro/photo_events</code>。</span>
+                        </div>
+                      </div>
+                      <div class="task-check-item">
+                        <span class="task-check-icon">4</span>
+                        <div class="task-check-copy">
+                          <strong>地图与路线名称清晰</strong>
+                          <span>按区域或楼层命名，如 <code>factory-1f</code>、<code>line-a</code>。</span>
+                        </div>
+                      </div>
+                      <div class="task-check-item">
+                        <span class="task-check-icon">5</span>
+                        <div class="task-check-copy">
+                          <strong>拍照节点已知</strong>
+                          <span>机器人到点后及时点击"人工拍照并等待回传"。</span>
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </section>
+            </section>
+
+            <section class="page-view" data-view-panel="alerts">
+              <section class="alarm-summary-grid">
+                <div class="severity-summary critical">
+                  <span>严重报警</span>
+                  <strong id="alertCountCritical">0</strong>
+                </div>
+                <div class="severity-summary high">
+                  <span>高等级报警</span>
+                  <strong id="alertCountHigh">0</strong>
+                </div>
+                <div class="severity-summary medium">
+                  <span>中等级报警</span>
+                  <strong id="alertCountMedium">0</strong>
+                </div>
+                <div class="severity-summary low">
+                  <span>低等级 / 常规</span>
+                  <strong id="alertCountLow">0</strong>
+                </div>
+              </section>
+
+              <section class="alarm-center-grid">
+                <div class="alarm-center-main">
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 3 4 7v6c0 5 3 8.5 8 10 5-1.5 8-5 8-10V7l-8-4Z" />
+                          <path d="M12 8v5M12 17h.01" />
+                        </svg>
+                        告警中心列表
+                      </div>
+                      <div class="card-actions">
+                        <span id="alertCenterCountChip" class="count-chip">0 条</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="alertCenterList" class="alarm-list"></div>
+                      <div id="alertCenterEmpty" class="panel-empty">
+                        <strong>暂无报警记录</strong>
+                        <span>订阅报警话题后将在这里汇总展示</span>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="alarm-center-side">
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M21 15V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10" />
+                          <path d="m3 16 3-3 3 3 4-4 5 5" />
+                        </svg>
+                        报警详情
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="alarmDetailEmpty" class="panel-empty">
+                        <strong>请选择一条报警</strong>
+                        <span>右侧会展示位置、时间、来源和补充说明</span>
+                      </div>
+                      <div id="alarmDetailPanel" class="detail-panel hidden">
+                        <div class="detail-copy">
+                          <div class="detail-head">
+                            <span id="alarmDetailLevel" class="severity-chip severity-medium">中</span>
+                            <strong id="alarmDetailTitle"></strong>
+                          </div>
+                          <div class="detail-meta-list">
+                            <div><span>报警时间</span><strong id="alarmDetailTime"></strong></div>
+                            <div><span>报警位置</span><strong id="alarmDetailLocation"></strong></div>
+                            <div><span>处置状态</span><strong id="alarmDetailStatus"></strong></div>
+                            <div><span>数据来源</span><strong id="alarmDetailSource"></strong></div>
+                            <div><span>报警类型</span><strong id="alarmDetailType"></strong></div>
+                          </div>
+                          <p id="alarmDetailMessage" class="detail-note"></p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 6h16v12H4z" />
+                          <path d="m8 10 2 2 4-4" />
+                        </svg>
+                        关联采集照片
+                      </div>
+                      <div class="card-actions">
+                        <span id="alertRelatedPhotoCount" class="count-chip">0 张</span>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="alertPhotoGrid" class="photo-grid compact"></div>
+                      <div id="alertPhotoEmpty" class="panel-empty">
+                        <strong>暂无关联照片</strong>
+                        <span>关联照片会根据报警位置、等级或关联 ID 自动归类</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header">
+                      <div class="card-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M21 15V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10" />
+                          <path d="m3 16 3-3 3 3 4-4 5 5" />
+                        </svg>
+                        关联照片详情
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="alertPhotoDetailEmpty" class="panel-empty">
+                        <strong>点击右上方照片查看详情</strong>
+                        <span>这里会展示与当前报警相关的现场采集信息</span>
+                      </div>
+                      <div id="alertPhotoDetailPanel" class="detail-panel hidden">
+                        <div class="detail-image-wrap">
+                          <img id="alertPhotoDetailImage" alt="关联照片详情" />
+                        </div>
+                        <div class="detail-copy">
+                          <strong id="alertPhotoDetailTitle"></strong>
+                          <div class="detail-meta-list">
+                            <div><span>采集时间</span><strong id="alertPhotoDetailCapturedAt"></strong></div>
+                            <div><span>采集位置</span><strong id="alertPhotoDetailLocation"></strong></div>
+                            <div><span>照片类型</span><strong id="alertPhotoDetailType"></strong></div>
+                            <div><span>数据来源</span><strong id="alertPhotoDetailSource"></strong></div>
+                          </div>
+                          <p id="alertPhotoDetailNote" class="detail-note"></p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </section>
+            </section>
+          </section>
+        </main>
+
+        <footer class="status-bar">
+          <div>
+            <span class="status-dot-small"></span>
+            <span>ROS Bridge: <strong id="footerStatus">未连接</strong></span>
+          </div>
+          <div>控制话题: <strong id="footerCmdTopic">/cmd_vel</strong></div>
+          <div>视频话题: <strong id="footerCameraTopic">/camera/rgb/image_raw</strong></div>
+          <div>报警话题: <strong id="footerAlarmTopic">/safepro/alarm_events</strong></div>
+          <div>照片话题: <strong id="footerPhotoTopic">/safepro/photo_events</strong></div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- 跳过拍照确认弹窗 -->
+    <div id="skipPhotoConfirm" class="hidden">
+      <div class="skip-confirm-overlay" id="skipPhotoOverlay"></div>
+      <div class="skip-confirm-dialog">
+        <div class="skip-confirm-icon">!</div>
+        <strong>确认跳过拍照</strong>
+        <p>当前点位设置为需要拍照，跳过将直接进入下一个路径点。确定要跳过吗？</p>
+        <div class="skip-confirm-actions">
+          <button id="skipPhotoCancelBtn" class="control-btn" type="button">取消</button>
+          <button id="skipPhotoConfirmBtn" class="control-btn danger" type="button">确认跳过</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 即时拍照弹窗 -->
+    <div id="photoCaptureModal" class="photo-modal hidden">
+      <div class="photo-modal-overlay" id="photoCaptureOverlay"></div>
+      <div class="photo-modal-dialog">
+        <div class="photo-modal-header">
+          <strong>拍照确认</strong>
+          <button id="photoCaptureCloseBtn" class="photo-modal-close" type="button">&times;</button>
+        </div>
+        <div class="photo-modal-body">
+          <div id="photoCapturePreviewWrap" class="photo-modal-preview">
+            <img id="photoCapturePreview" alt="拍照预览" />
+            <div id="photoCapturePreviewEmpty" class="photo-modal-preview-empty">
+              <span>等待拍照回传...</span>
+            </div>
+          </div>
+          <div class="photo-modal-form">
+            <label>
+              照片标题
+              <input id="photoCaptureTitle" type="text" placeholder="例如：厂房东侧巡检" autocomplete="off" />
+            </label>
+            <label>
+              拍摄位置
+              <input id="photoCaptureLocation" type="text" placeholder="例如：1号厂房东侧" autocomplete="off" />
+            </label>
+            <label>
+              备注说明
+              <textarea id="photoCaptureNote" rows="2" placeholder="可选补充说明"></textarea>
+            </label>
+          </div>
+        </div>
+        <div class="photo-modal-footer">
+          <button id="photoCaptureCancelBtn" class="control-btn" type="button">取消</button>
+          <button id="photoCaptureConfirmBtn" class="control-btn success" type="button" disabled>确认保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 照片大图预览弹窗 -->
+    <div id="photoLightbox" class="photo-lightbox hidden">
+      <div class="photo-lightbox-overlay" id="photoLightboxOverlay"></div>
+      <div class="photo-lightbox-content">
+        <button id="photoLightboxClose" class="photo-lightbox-close" type="button">&times;</button>
+        <img id="photoLightboxImage" alt="照片大图预览" />
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+global_costmap:
+  global_frame: $(arg global_frame)
+  robot_base_frame: $(arg base_frame)
+  static_map: true
+  update_frequency: 2.0
+  publish_frequency: 2.0
+  transform_tolerance: 0.5
+  inflation_radius: 0.2
+  cost_scaling_factor: 3.0

@@ -1,0 +1,8 @@
+prefix=/home/kian/catkin_ws/install
+
+Name: mycar_urdf
+Description: Description of mycar_urdf
+Version: 1.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

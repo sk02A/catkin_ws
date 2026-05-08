@@ -1,0 +1,21 @@
+
+(cl:in-package :asdf)
+
+(defsystem "safepro_task_manager-srv"
+  :depends-on (:roslisp-msg-protocol :roslisp-utils )
+  :components ((:file "_package")
+    (:file "ListMaps" :depends-on ("_package_ListMaps"))
+    (:file "_package_ListMaps" :depends-on ("_package"))
+    (:file "ListRoutes" :depends-on ("_package_ListRoutes"))
+    (:file "_package_ListRoutes" :depends-on ("_package"))
+    (:file "LoadNamedMap" :depends-on ("_package_LoadNamedMap"))
+    (:file "_package_LoadNamedMap" :depends-on ("_package"))
+    (:file "MissionControl" :depends-on ("_package_MissionControl"))
+    (:file "_package_MissionControl" :depends-on ("_package"))
+    (:file "SaveNamedMap" :depends-on ("_package_SaveNamedMap"))
+    (:file "_package_SaveNamedMap" :depends-on ("_package"))
+    (:file "SaveRoute" :depends-on ("_package_SaveRoute"))
+    (:file "_package_SaveRoute" :depends-on ("_package"))
+    (:file "StartMission" :depends-on ("_package_StartMission"))
+    (:file "_package_StartMission" :depends-on ("_package"))
+  ))

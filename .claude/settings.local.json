@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"const fs=require\\(''fs''\\);let files=[''app.js'',''styles.css''];files.forEach\\(f=>{let c=fs.readFileSync\\(f,''utf8''\\);let count=c.match\\(/[\\\\u201C\\\\u201D]/g\\)?.length||0;console.log\\(f,'':'',count,''curly quotes''\\);}\\)\")",
+      "Bash(node -c app.js)",
+      "Bash(cd:*)"
+    ]
+  }
+}

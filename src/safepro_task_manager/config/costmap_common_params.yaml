@@ -1,0 +1,12 @@
+footprint: [[-0.22, -0.16], [-0.22, 0.16], [0.22, 0.16], [0.22, -0.16]]
+obstacle_range: 3.0
+raytrace_range: 3.5
+inflation_radius: 0.2
+cost_scaling_factor: 3.0
+map_type: costmap
+observation_sources: scan
+scan:
+  data_type: LaserScan
+  topic: $(arg scan_topic)
+  marking: true
+  clearing: true

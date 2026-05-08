@@ -1,0 +1,23 @@
+<launch>
+  <arg name="mapping_command" default="roslaunch turtlebot3_slam turtlebot3_slam.launch slam_methods:=gmapping" />
+  <arg name="localization_command" default="roslaunch safepro_task_manager localization_navigation.launch map_yaml:={map_yaml}" />
+  <arg name="localization_fallback_command" default="roslaunch safepro_task_manager localization_navigation.launch map_yaml:={map_yaml}" />
+  <arg name="map_save_command" default="rosrun map_server map_saver -f {map_prefix}" />
+  <arg name="maps_root" default="~/.safepro_hrs/maps" />
+  <arg name="routes_root" default="~/.safepro_hrs/routes" />
+  <arg name="process_log_root" default="~/.safepro_hrs/logs" />
+  <arg name="process_startup_timeout" default="1.2" />
+  <arg name="move_base_action" default="/move_base" />
+
+  <node pkg="safepro_task_manager" type="task_manager_node.py" name="safepro_task_manager" output="screen">
+    <param name="mapping_command" value="$(arg mapping_command)" />
+    <param name="localization_command" value="$(arg localization_command)" />
+    <param name="localization_fallback_command" value="$(arg localization_fallback_command)" />
+    <param name="map_save_command" value="$(arg map_save_command)" />
+    <param name="maps_root" value="$(arg maps_root)" />
+    <param name="routes_root" value="$(arg routes_root)" />
+    <param name="process_log_root" value="$(arg process_log_root)" />
+    <param name="process_startup_timeout" value="$(arg process_startup_timeout)" />
+    <param name="move_base_action" value="$(arg move_base_action)" />
+  </node>
+</launch>

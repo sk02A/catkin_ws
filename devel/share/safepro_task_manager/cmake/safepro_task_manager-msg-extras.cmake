@@ -1,0 +1,2 @@
+set(safepro_task_manager_MESSAGE_FILES "")
+set(safepro_task_manager_SERVICE_FILES "/home/kian/catkin_ws/src/safepro_task_manager/srv/SaveNamedMap.srv;/home/kian/catkin_ws/src/safepro_task_manager/srv/ListMaps.srv;/home/kian/catkin_ws/src/safepro_task_manager/srv/LoadNamedMap.srv;/home/kian/catkin_ws/src/safepro_task_manager/srv/SaveRoute.srv;/home/kian/catkin_ws/src/safepro_task_manager/srv/ListRoutes.srv;/home/kian/catkin_ws/src/safepro_task_manager/srv/StartMission.srv;/home/kian/catkin_ws/src/safepro_task_manager/srv/MissionControl.srv")

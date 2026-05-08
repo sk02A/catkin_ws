@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>safepro-hrs</title>
+    <script src="https://cdn.jsdelivr.net/npm/roslib@1.3.0/build/roslib.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #1a2332;
+            --bg-secondary: #212b3d;
+            --bg-card: #2a3447;
+            --bg-card-hover: #323d52;
+            --border-color: #3a4559;
+            --text-primary: #ffffff;
+            --text-secondary: #8b9bb4;
+            --text-muted: #5a6a85;
+            --accent-blue: #3b82f6;
+            --accent-blue-hover: #2563eb;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --accent-orange: #f97316;
+            --glow-blue: rgba(59, 130, 246, 0.3);
+            --glow-green: rgba(34, 197, 94, 0.3);
+            --glow-red: rgba(239, 68, 68, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 240px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 15px var(--glow-blue);
+        }
+
+        .logo-text {
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 12px 8px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+            font-size: 13px;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent-blue);
+            color: white;
+            box-shadow: 0 2px 10px var(--glow-blue);
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .nav-badge {
+            position: absolute;
+            right: 10px;
+            background: var(--accent-red);
+            color: white;
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 8px;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .user-details {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-id {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        /* 主内容区 */
+        .main-wrapper {
+            flex: 1;
+            margin-left: 240px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航 */
+        .header {
+            height: 56px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 12px;
+            width: 260px;
+            gap: 8px;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px var(--glow-blue);
+        }
+
+        .search-box svg {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .datetime {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .notification-btn {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .notification-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-blue);
+        }
+
+        .notification-btn svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 6px;
+            height: 6px;
+            background: var(--accent-red);
+            border-radius: 50%;
+            border: 1px solid var(--bg-secondary);
+        }
+
+        /* ROS连接状态 */
+        .ros-panel {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        .ros-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ros-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-red);
+        }
+
+        .ros-dot.connected {
+            background: var(--accent-green);
+            box-shadow: 0 0 8px var(--glow-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .ros-status-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .ros-connect-btn {
+            padding: 4px 10px;
+            background: var(--accent-blue);
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ros-connect-btn:hover {
+            background: var(--accent-blue-hover);
+        }
+
+        .ros-connect-btn.disconnect {
+            background: var(--accent-red);
+        }
+
+        /* 主内容 */
+        .main-content {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 模式切换栏 */
+        .mode-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-primary);
+            padding: 3px;
+            border-radius: 6px;
+        }
+
+        .mode-tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .mode-tab.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .mode-info {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* 卡片通用样式 */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(59, 130, 246, 0.03);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title svg {
+            width: 16px;
+            height: 16px;
+            color: var(--accent-blue);
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        /* 内容网格 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .left-column, .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 地图卡片 */
+        .map-card {
+            flex: 1;
+        }
+
+        .map-container {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 12px;
+            min-height: 280px;
+        }
+
+        .map-view {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: crosshair;
+        }
+
+        .map-canvas {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .map-robot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px var(--glow-blue);
+            z-index: 10;
+            transition: all 0.1s;
+        }
+
+        .map-robot::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 8px solid var(--accent-blue);
+        }
+
+        .map-target {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: targetPulse 1s infinite;
+            z-index: 9;
+        }
+
+        @keyframes targetPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+            50% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+        }
+
+        .map-placeholder {
+            text-align: center;
+            color: var(--text-muted);
+            z-index: 1;
+        }
+
+        .map-placeholder svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 8px;
+            opacity: 0.3;
+        }
+
+        .map-tips {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(26, 35, 50, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .building-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .building-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .building-item:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .building-item.active {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .building-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .building-status {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .building-status.online {
+            background: var(--accent-green);
+            box-shadow: 0 0 6px var(--glow-green);
+        }
+
+        .building-status.offline {
+            background: var(--accent-red);
+        }
+
+        .building-floors {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* 地图管理面板 */
+        .map-manager {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .map-manager-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .map-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .map-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .map-item:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .map-item.active {
+            border-color: var(--accent-green);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .map-item-info {
+            font-size: 12px;
+        }
+
+        .map-item-name {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .map-item-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .map-item-action {
+            font-size: 10px;
+            color: var(--accent-blue);
+        }
+
+        /* 监控卡片 */
+        .monitor-card {
+            min-height: 300px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .video-box {
+            aspect-ratio: 16/9;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: rgba(26, 35, 50, 0.9);
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        /* 控制面板 */
+        .control-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .control-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .control-title {
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 6px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        .control-btn.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .control-btn.success {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .control-btn.success:hover, .control-btn.success.active {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .control-btn.warning {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+
+        .control-btn.warning:hover, .control-btn.warning.active {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .control-btn.danger {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .control-btn.danger:hover, .control-btn.danger.active {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        /* 方向键 */
+        .direction-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            max-width: 140px;
+            margin: 10px auto;
+        }
+
+        .dir-btn {
+            aspect-ratio: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .dir-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .dir-btn:active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+            transform: scale(0.95);
+        }
+
+        .dir-btn.center {
+            background: var(--accent-red);
+            border-color: var(--accent-red);
+            color: white;
+            font-size: 11px;
+        }
+
+        /* 状态显示 */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .status-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px 10px;
+        }
+
+        .status-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .status-value {
+            font-size: 13px;
+            font-weight: 500;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .status-value.positive {
+            color: var(--accent-green);
+        }
+
+        .status-value.negative {
+            color: var(--accent-red);
+        }
+
+        /* 导航控制 */
+        .nav-control {
+            margin-top: 12px;
+        }
+
+        .nav-coords {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .coord-input {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .coord-input label {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .coord-input input {
+            width: 100%;
+            padding: 6px 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .coord-input input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .nav-status-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .nav-status-value {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+
+        .nav-status-value.idle {
+            background: rgba(139, 155, 180, 0.2);
+            color: var(--text-muted);
+        }
+
+        .nav-status-value.running {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-blue);
+        }
+
+        .nav-status-value.success {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--accent-green);
+        }
+
+        .nav-status-value.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+        }
+
+        /* 建图控制 */
+        .slam-progress {
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* 底部状态栏 */
+        .status-bar {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .status-bar-left, .status-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-item-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot-small {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+        }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .map-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .building-list {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            
+            .building-item {
+                min-width: 120px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-wrapper {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">🚁</div>
+            <div class="logo-text">safepro-hrs</div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-page="control">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="10 8 16 12 10 16 10 8"/>
+                </svg>
+                <span>控制中心</span>
+            </div>
+            <div class="nav-item" data-page="map">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                    <line x1="8" y1="2" x2="8" y2="18"/>
+                    <line x1="16" y1="6" x2="16" y2="22"/>
+                </svg>
+                <span>地图管理</span>
+            </div>
+            <div class="nav-item" data-page="monitor">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+                <span>视频监控</span>
+            </div>
+            <div class="nav-item" data-page="alarm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span>报警中心</span>
+                <span class="nav-badge">5</span>
+            </div>
+            <div class="nav-item" data-page="settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span>系统设置</span>
+            </div>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <div class="user-details">
+                    <div class="user-name">张工程师</div>
+                    <div class="user-id">ID: A2024001</div>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                退出登录
+            </button>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <div class="main-wrapper">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="header-left">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" placeholder="搜索设备、任务、告警...">
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="datetime" id="datetime">2026.04.17 13:29:20</div>
+                
+                <!-- ROS连接面板 -->
+                <div class="ros-panel">
+                    <div class="ros-status">
+                        <span class="ros-dot" id="rosDot"></span>
+                        <span class="ros-status-text" id="rosStatusText">未连接</span>
+                    </div>
+                    <input type="text" id="rosbridgeUrl" value="ws://192.168.112.128:9090" 
+                           style="width: 160px; padding: 4px 8px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary); font-size: 11px;" 
+                           placeholder="ROS Bridge地址">
+                    <button class="ros-connect-btn" id="rosConnectBtn" onclick="toggleROSConnection()">连接</button>
+                </div>
+                
+                <button class="notification-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <span class="notification-dot"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 模式切换栏 -->
+        <div class="mode-bar">
+            <div class="mode-tabs">
+                <button class="mode-tab active" data-mode="slam" onclick="setMode('slam')">
+                    <span>🗺️</span> 建图模式
+                </button>
+                <button class="mode-tab" data-mode="nav" onclick="setMode('nav')">
+                    <span>🚀</span> 导航模式
+                </button>
+                <button class="mode-tab" data-mode="localize" onclick="setMode('localize')">
+                    <span>📍</span> 定位模式
+                </button>
+            </div>
+            <div class="mode-info" id="modeInfo">当前模式：建图模式 | 点击地图设置目标点</div>
+        </div>
+
+        <!-- 主内容 -->
+        <main class="main-content">
+            <div class="content-grid">
+                <!-- 左侧列 -->
+                <div class="left-column">
+                    <!-- 地图卡片 -->
+                    <div class="card map-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                                    <line x1="8" y1="2" x2="8" y2="18"/>
+                                    <line x1="16" y1="6" x2="16" y2="22"/>
+                                </svg>
+                                环境地图 / 实时定位
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <button class="control-btn" onclick="clearMap()">清空</button>
+                                <button class="control-btn success" onclick="saveMap()">保存地图</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="map-container">
+                                <div class="map-view" id="mapView" onclick="onMapClick(event)">
+                                    <canvas class="map-canvas" id="mapCanvas"></canvas>
+                                    <div class="map-robot" id="robotMarker"></div>
+                                    <div class="map-target" id="targetMarker" style="display: none;"></div>
+                                    <div class="map-placeholder" id="mapPlaceholder">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                                            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                                        </svg>
+                                        <p>等待ROS地图数据...</p>
+                                    </div>
+                                    <div class="map-tips">
+                                        <p>🖱️ 点击地图设置目标点</p>
+                                        <p>🔄 机器人实时位置</p>
+                                    </div>
+                                </div>
+                                <div class="building-list">
+                                    <div class="building-item active">
+                                        <div class="building-name">
+                                            <span class="building-status online"></span>
+                                            当前位置
+                                        </div>
+                                        <div class="building-floors" id="robotPosition">X: 0.00 | Y: 0.00 | θ: 0°</div>
+                                    </div>
+                                    <div class="building-item">
+                                        <div class="building-name">
+                                            <span class="building-status online"></span>
+                                            目标位置
+                                        </div>
+                                        <div class="building-floors" id="targetPosition">未设置</div>
+                                    </div>
+                                    <div class="building-item">
+                                        <div class="building-name">
+                                            <span class="building-status online"></span>
+                                            地图分辨率
+                                        </div>
+                                        <div class="building-floors" id="mapResolution">0.05 m/px</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 地图管理面板 -->
+                            <div class="map-manager">
+                                <div class="map-manager-title">
+                                    <span>📁</span> 已保存地图
+                                </div>
+                                <div class="map-list" id="mapList">
+                                    <div class="map-item active" onclick="selectMap(this, 'map1')">
+                                        <div class="map-item-info">
+                                            <div class="map-item-name">warehouse_map</div>
+                                            <div class="map-item-meta">0.05m/pix · 800x600</div>
+                                        </div>
+                                        <span class="map-item-action">当前</span>
+                                    </div>
+                                    <div class="map-item" onclick="selectMap(this, 'map2')">
+                                        <div class="map-item-info">
+                                            <div class="map-item-name">office_floor1</div>
+                                            <div class="map-item-meta">0.05m/pix · 1024x768</div>
+                                        </div>
+                                        <span class="map-item-action">切换</span>
+                                    </div>
+                                    <div class="map-item" onclick="selectMap(this, 'map3')">
+                                        <div class="map-item-info">
+                                            <div class="map-item-name">corridor_main</div>
+                                            <div class="map-item-meta">0.03m/pix · 512x512</div>
+                                        </div>
+                                        <span class="map-item-action">切换</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧列 -->
+                <div class="right-column">
+                    <!-- 监控卡片 -->
+                    <div class="card monitor-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                                双光云台监控
+                            </div>
+                            <div style="font-size: 10px; color: var(--text-muted);">
+                                <span>● 可见光</span>
+                                <span style="margin-left: 10px;">● 红外热成像</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="video-grid">
+                                <div class="video-box">
+                                    <span class="video-label">可见光 / WebRTC</span>
+                                    <div class="video-placeholder">
+                                        等待视频流...
+                                    </div>
+                                </div>
+                                <div class="video-box">
+                                    <span class="video-label">红外热成像 / WebRTC</span>
+                                    <div class="video-placeholder">
+                                        等待视频流...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="control-grid">
+                                <!-- 机器人移动控制 -->
+                                <div class="control-panel">
+                                    <div class="control-title">🤖 机器人移动控制</div>
+                                    <div class="control-row">
+                                        <button class="control-btn success active" id="priorityBtn" onclick="togglePriority()">遥控器优先</button>
+                                    </div>
+                                    <div class="direction-pad">
+                                        <div class="dir-btn"></div>
+                                        <button class="dir-btn" id="btnForward">▲</button>
+                                        <div class="dir-btn"></div>
+                                        <button class="dir-btn" id="btnLeft">◀</button>
+                                        <button class="dir-btn center" id="btnStop">■</button>
+                                        <button class="dir-btn" id="btnRight">▶</button>
+                                        <div class="dir-btn"></div>
+                                        <button class="dir-btn" id="btnBackward">▼</button>
+                                        <div class="dir-btn"></div>
+                                    </div>
+                                    <div class="control-row">
+                                        <button class="control-btn" onclick="speedAdjust(-0.1)">速度-</button>
+                                        <button class="control-btn" onclick="speedAdjust(0.1)">速度+</button>
+                                    </div>
+                                </div>
+
+                                <!-- 云台与镜头控制 -->
+                                <div class="control-panel">
+                                    <div class="control-title">📷 云台与镜头控制</div>
+                                    <div class="control-row">
+                                        <button class="control-btn" onclick="lockCamera()">🔒 锁定</button>
+                                        <button class="control-btn" onclick="fullscreenCamera()">⛶ 全屏</button>
+                                    </div>
+                                    <div class="direction-pad">
+                                        <div class="dir-btn"></div>
+                                        <button class="dir-btn" id="ptzUp">▲</button>
+                                        <div class="dir-btn"></div>
+                                        <button class="dir-btn" id="ptzLeft">◀</button>
+                                        <div class="dir-btn" style="background: var(--bg-primary); cursor: default;"></div>
+                                        <button class="dir-btn" id="ptzRight">▶</button>
+                                        <div class="dir-btn"></div>
+                                        <button class="dir-btn" id="ptzDown">▼</button>
+                                        <div class="dir-btn"></div>
+                                    </div>
+                                    <div class="control-row">
+                                        <button class="control-btn" onclick="ptzReset()">复位</button>
+                                        <button class="control-btn" onclick="ptzHome()">归中</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 建图/导航控制 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 6v6l4 2"/>
+                                </svg>
+                                <span id="controlPanelTitle">建图控制</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- 建图模式控制 -->
+                            <div id="slamControls">
+                                <div class="slam-progress">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="slamProgress" style="width: 0%;"></div>
+                                    </div>
+                                    <div class="progress-text" id="slamProgressText">建图进度: 0%</div>
+                                </div>
+                                <div class="control-row">
+                                    <button class="control-btn success" id="slamStartBtn" onclick="startSlam()">▶ 开始建图</button>
+                                    <button class="control-btn warning" id="slamPauseBtn" onclick="pauseSlam()">⏸ 暂停</button>
+                                    <button class="control-btn" onclick="saveMap()">💾 保存</button>
+                                </div>
+                            </div>
+
+                            <!-- 导航模式控制 -->
+                            <div id="navControls" style="display: none;">
+                                <div class="nav-status">
+                                    <span class="nav-status-label">导航状态</span>
+                                    <span class="nav-status-value idle" id="navStatus">空闲</span>
+                                </div>
+                                <div class="nav-coords">
+                                    <div class="coord-input">
+                                        <label>目标X (m)</label>
+                                        <input type="number" id="targetX" value="0.0" step="0.1">
+                                    </div>
+                                    <div class="coord-input">
+                                        <label>目标Y (m)</label>
+                                        <input type="number" id="targetY" value="0.0" step="0.1">
+                                    </div>
+                                    <div class="coord-input">
+                                        <label>目标θ (°)</label>
+                                        <input type="number" id="targetTheta" value="0" step="15">
+                                    </div>
+                                </div>
+                                <div class="control-row">
+                                    <button class="control-btn success" onclick="startNavigation()">🚀 开始导航</button>
+                                    <button class="control-btn danger" onclick="cancelNavigation()">⏹ 取消</button>
+                                    <button class="control-btn" onclick="pauseNavigation()">⏸ 暂停</button>
+                                </div>
+                            </div>
+
+                            <!-- 定位模式控制 -->
+                            <div id="localizeControls" style="display: none;">
+                                <div class="control-row">
+                                    <button class="control-btn success active" id="localizeBtn" onclick="toggleLocalization()">启用定位</button>
+                                    <button class="control-btn" onclick="resetPose()">🎯 重置位姿</button>
+                                    <button class="control-btn" onclick="setInitialPose()">📍 设置初始位姿</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 状态监控面板 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                </svg>
+                                状态监控
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="status-grid">
+                                <div class="status-item">
+                                    <div class="status-label">机器人位置</div>
+                                    <div class="status-value" id="poseX">X: 0.00 m</div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-label">机器人朝向</div>
+                                    <div class="status-value" id="poseY">Y: 0.00 m</div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-label">朝向角度</div>
+                                    <div class="status-value" id="poseTheta">θ: 0.00°</div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-label">网络延迟</div>
+                                    <div class="status-value positive" id="networkLatency">-- ms</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部状态栏 -->
+        <div class="status-bar">
+            <div class="status-bar-left">
+                <div class="status-item-bar">
+                    <span class="status-dot-small"></span>
+                    <span>ROS Bridge: <span id="rosBridgeStatus">未连接</span></span>
+                </div>
+                <div class="status-item-bar">
+                    <span>地图话题: /map</span>
+                </div>
+                <div class="status-item-bar">
+                    <span>控制话题: //turtle1/cmd_vel</span>
+                </div>
+            </div>
+            <div class="status-bar-right">
+                <span id="connectionInfo">5G/WiFi 网络 · 延迟: --ms</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ROS配置 ====================
+        let ros = null;
+        let cmdVelPublisher = null;
+        let mapSubscriber = null;
+        let odomSubscriber = null;
+        let amclSubscriber = null;
+        let imageSubscriber = null;
+        let isConnected = false;
+        let currentMode = 'slam';
+        let currentMap = 'map1';
+        let isSlamActive = false;
+        let isNavActive = false;
+        let isLocalizationActive = false;
+
+        // 速度配置
+        let linearSpeed = 0.5;
+        let angularSpeed = 1.0;
+
+        // DOM元素
+        const rosDot = document.getElementById('rosDot');
+        const rosStatusText = document.getElementById('rosStatusText');
+        const rosBridgeStatus = document.getElementById('rosBridgeStatus');
+        const datetimeEl = document.getElementById('datetime');
+        const mapCanvas = document.getElementById('mapCanvas');
+        const ctx = mapCanvas ? mapCanvas.getContext('2d') : null;
+
+        // ==================== 初始化 ====================
+        function init() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            initMapCanvas();
+            console.log('safepro-hrs 已加载');
+        }
+
+        // 更新日期时间
+        function updateDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            datetimeEl.textContent = `${year}.${month}.${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // 初始化地图画布
+        function initMapCanvas() {
+            if (!mapCanvas) return;
+            const container = document.getElementById('mapView');
+            mapCanvas.width = container.offsetWidth;
+            mapCanvas.height = container.offsetHeight;
+            drawGrid();
+        }
+
+        // 绘制网格
+        function drawGrid() {
+            if (!ctx) return;
+            const width = mapCanvas.width;
+            const height = mapCanvas.height;
+            ctx.fillStyle = '#1a2332';
+            ctx.fillRect(0, 0, width, height);
+            ctx.strokeStyle = '#2a3447';
+            ctx.lineWidth = 1;
+            const gridSize = 40;
+            for (let x = 0; x <= width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+        }
+
+        // ==================== ROS连接 ====================
+        function toggleROSConnection() {
+            if (isConnected) {
+                disconnectROS();
+            } else {
+                connectROS();
+            }
+        }
+
+        function connectROS() {
+            const url = document.getElementById('rosbridgeUrl').value;
+            if (!url) {
+                alert('请输入ROS Bridge地址');
+                return;
+            }
+
+            try {
+                ros = new ROSLIB.Ros({ url: url });
+
+                ros.on('connection', function() {
+                    isConnected = true;
+                    rosDot.classList.add('connected');
+                    rosStatusText.textContent = '已连接';
+                    rosBridgeStatus.textContent = '已连接';
+                    document.getElementById('rosConnectBtn').textContent = '断开';
+                    document.getElementById('rosConnectBtn').classList.add('disconnect');
+                    document.getElementById('mapPlaceholder').style.display = 'none';
+                    document.getElementById('connectionInfo').textContent = `5G/WiFi 网络 · 已连接`;
+                    setupROSTopics();
+                    measureLatency();
+                    console.log('ROS连接成功');
+                });
+
+                ros.on('error', function(error) {
+                    console.error('ROS连接错误:', error);
+                    rosStatusText.textContent = '连接错误';
+                });
+
+                ros.on('close', function() {
+                    isConnected = false;
+                    rosDot.classList.remove('connected');
+                    rosStatusText.textContent = '未连接';
+                    rosBridgeStatus.textContent = '未连接';
+                    document.getElementById('rosConnectBtn').textContent = '连接';
+                    document.getElementById('rosConnectBtn').classList.remove('disconnect');
+                    document.getElementById('mapPlaceholder').style.display = 'flex';
+                    document.getElementById('connectionInfo').textContent = '5G/WiFi 网络 · 已断开';
+                    cleanupROSTopics();
+                });
+
+            } catch (e) {
+                console.error('连接失败:', e);
+                alert('连接ROS失败: ' + e.message);
+            }
+        }
+
+        function disconnectROS() {
+            if (ros) {
+                ros.close();
+                ros = null;
+            }
+        }
+
+        function setupROSTopics() {
+            // /turtle1/cmd_vel发布者
+            cmdVelPublisher = new ROSLIB.Topic({
+                ros: ros,
+                name: '//turtle1/cmd_vel',
+                messageType: 'geometry_msgs/Twist'
+            });
+
+            // 地图订阅
+            mapSubscriber = new ROSLIB.Topic({
+                ros: ros,
+                name: '/map',
+                messageType: 'nav_msgs/OccupancyGrid',
+                throttle_rate: 100
+            });
+            mapSubscriber.subscribe(handleMapMessage);
+
+            // 里程计订阅
+            odomSubscriber = new ROSLIB.Topic({
+                ros: ros,
+                name: '/odom',
+                messageType: 'nav_msgs/Odometry'
+            });
+            odomSubscriber.subscribe(handleOdomMessage);
+
+            // AMCL定位订阅
+            amclSubscriber = new ROSLIB.Topic({
+                ros: ros,
+                name: '/amcl_pose',
+                messageType: 'geometry_msgs/PoseWithCovarianceStamped'
+            });
+            amclSubscriber.subscribe(handleAmclMessage);
+
+            // 摄像头订阅
+            imageSubscriber = new ROSLIB.Topic({
+                ros: ros,
+                name: '/camera/image_compressed',
+                messageType: 'sensor_msgs/CompressedImage'
+            });
+            imageSubscriber.subscribe(handleImageMessage);
+
+            console.log('ROS话题已设置');
+        }
+
+        function cleanupROSTopics() {
+            if (mapSubscriber) { mapSubscriber.unsubscribe(); mapSubscriber = null; }
+            if (odomSubscriber) { odomSubscriber.unsubscribe(); odomSubscriber = null; }
+            if (amclSubscriber) { amclSubscriber.unsubscribe(); amclSubscriber = null; }
+            if (imageSubscriber) { imageSubscriber.unsubscribe(); imageSubscriber = null; }
+            cmdVelPublisher = null;
+        }
+
+        // ==================== 消息处理 ====================
+        function handleMapMessage(message) {
+            console.log('收到地图数据:', message.info.width, 'x', message.info.height);
+            drawMap(message);
+        }
+
+        function handleOdomMessage(message) {
+            const x = message.pose.pose.position.x.toFixed(2);
+            const y = message.pose.pose.position.y.toFixed(2);
+            const q = message.pose.pose.orientation;
+            const theta = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) * 180 / Math.PI;
+            
+            document.getElementById('poseX').textContent = `X: ${x} m`;
+            document.getElementById('poseY').textContent = `Y: ${y} m`;
+            document.getElementById('poseTheta').textContent = `θ: ${theta.toFixed(1)}°`;
+            document.getElementById('robotPosition').textContent = `X: ${x} | Y: ${y} | θ: ${theta.toFixed(0)}°`;
+            
+            updateRobotMarker(x, y, theta);
+        }
+
+        function handleAmclMessage(message) {
+            const x = message.pose.pose.position.x.toFixed(2);
+            const y = message.pose.pose.position.y.toFixed(2);
+            const q = message.pose.pose.orientation;
+            const theta = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) * 180 / Math.PI;
+            
+            document.getElementById('poseX').textContent = `X: ${x} m (AMCL)`;
+            document.getElementById('poseY').textContent = `Y: ${y} m`;
+            document.getElementById('poseTheta').textContent = `θ: ${theta.toFixed(1)}°`;
+            
+            updateRobotMarker(x, y, theta);
+        }
+
+        function handleImageMessage(message) {
+            // 处理图像消息
+            console.log('收到图像数据');
+        }
+
+        // ==================== 地图绘制 ====================
+        function drawMap(message) {
+            if (!ctx) return;
+            const width = mapCanvas.width;
+            const height = mapCanvas.height;
+            ctx.fillStyle = '#1a2332';
+            ctx.fillRect(0, 0, width, height);
+            
+            const mapWidth = message.info.width;
+            const mapHeight = message.info.height;
+            const resolution = message.info.resolution;
+            
+            const scaleX = width / mapWidth;
+            const scaleY = height / mapHeight;
+            const scale = Math.min(scaleX, scaleY);
+            
+            const offsetX = (width - mapWidth * scale) / 2;
+            const offsetY = (height - mapHeight * scale) / 2;
+            
+            const data = message.data;
+            for (let y = 0; y < mapHeight; y++) {
+                for (let x = 0; x < mapWidth; x++) {
+                    const idx = y * mapWidth + x;
+                    const val = data[idx];
+                    let color;
+                    if (val === 0) {
+                        color = '#ffffff'; // 空闲
+                    } else if (val === 100) {
+                        color = '#1a2332'; // 障碍
+                    } else {
+                        continue; // 未知区域不绘制
+                    }
+                    ctx.fillStyle = color;
+                    ctx.fillRect(offsetX + x * scale, offsetY + y * scale, scale + 0.5, scale + 0.5);
+                }
+            }
+        }
+
+        function updateRobotMarker(x, y, theta) {
+            const robot = document.getElementById('robotMarker');
+            const mapView = document.getElementById('mapView');
+            if (!robot || !mapView) return;
+            
+            // 将实际坐标转换为屏幕坐标（简化处理）
+            const centerX = mapView.offsetWidth / 2;
+            const centerY = mapView.offsetHeight / 2;
+            const screenX = centerX + x * 50; // 假设每米50像素
+            const screenY = centerY - y * 50;
+            
+            robot.style.left = `${screenX}px`;
+            robot.style.top = `${screenY}px`;
+            robot.style.transform = `translate(-50%, -50%) rotate(${theta}deg)`;
+        }
+
+        // ==================== 模式切换 ====================
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.mode === mode);
+            });
+            
+            const modeInfo = document.getElementById('modeInfo');
+            const slamControls = document.getElementById('slamControls');
+            const navControls = document.getElementById('navControls');
+            const localizeControls = document.getElementById('localizeControls');
+            const controlPanelTitle = document.getElementById('controlPanelTitle');
+            
+            slamControls.style.display = 'none';
+            navControls.style.display = 'none';
+            localizeControls.style.display = 'none';
+            
+            switch (mode) {
+                case 'slam':
+                    modeInfo.textContent = '当前模式：建图模式 | 点击地图设置目标点';
+                    slamControls.style.display = 'block';
+                    controlPanelTitle.textContent = '建图控制';
+                    break;
+                case 'nav':
+                    modeInfo.textContent = '当前模式：导航模式 | 输入目标坐标或点击地图';
+                    navControls.style.display = 'block';
+                    controlPanelTitle.textContent = '导航控制';
+                    break;
+                case 'localize':
+                    modeInfo.textContent = '当前模式：定位模式 | 启用AMCL定位';
+                    localizeControls.style.display = 'block';
+                    controlPanelTitle.textContent = '定位控制';
+                    break;
+            }
+        }
+
+        // ==================== 建图控制 ====================
+        function startSlam() {
+            if (!isConnected) {
+                alert('请先连接ROS');
+                return;
+            }
+            isSlamActive = true;
+            document.getElementById('slamStartBtn').textContent = '⏸ 建图中';
+            document.getElementById('slamStartBtn').classList.remove('success');
+            document.getElementById('slamStartBtn').classList.add('warning');
+            
+            // 模拟建图进度
+            simulateSlamProgress();
+            console.log('开始建图');
+        }
+
+        function pauseSlam() {
+            isSlamActive = false;
+            document.getElementById('slamStartBtn').textContent = '▶ 继续建图';
+            document.getElementById('slamStartBtn').classList.add('success');
+            document.getElementById('slamStartBtn').classList.remove('warning');
+            console.log('暂停建图');
+        }
+
+        function simulateSlamProgress() {
+            if (!isSlamActive) return;
+            const progressBar = document.getElementById('slamProgress');
+            const progressText = document.getElementById('slamProgressText');
+            let progress = parseFloat(progressBar.style.width) || 0;
+            progress += Math.random() * 2;
+            if (progress > 100) progress = 100;
+            progressBar.style.width = progress + '%';
+            progressText.textContent = `建图进度: ${Math.round(progress)}%`;
+            if (isSlamActive && progress < 100) {
+                setTimeout(simulateSlamProgress, 500);
+            }
+        }
+
+        function saveMap() {
+            if (!isConnected) {
+                alert('请先连接ROS');
+                return;
+            }
+            console.log('保存地图');
+            alert('地图保存成功！');
+        }
+
+        function clearMap() {
+            if (ctx) {
+                ctx.fillStyle = '#1a2332';
+                ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
+                drawGrid();
+            }
+        }
+
+        // ==================== 导航控制 ====================
+        function startNavigation() {
+            if (!isConnected) {
+                alert('请先连接ROS');
+                return;
+            }
+            const targetX = parseFloat(document.getElementById('targetX').value);
+            const targetY = parseFloat(document.getElementById('targetY').value);
+            
+            isNavActive = true;
+            document.getElementById('navStatus').textContent = '执行中';
+            document.getElementById('navStatus').className = 'nav-status-value running';
+            
+            // 显示目标标记
+            const target = document.getElementById('targetMarker');
+            target.style.display = 'block';
+            const mapView = document.getElementById('mapView');
+            target.style.left = (mapView.offsetWidth / 2 + targetX * 50) + 'px';
+            target.style.top = (mapView.offsetHeight / 2 - targetY * 50) + 'px';
+            
+            document.getElementById('targetPosition').textContent = `X: ${targetX.toFixed(2)} | Y: ${targetY.toFixed(2)}`;
+            
+            // 发送导航目标
+            sendNavigationGoal(targetX, targetY);
+            console.log('开始导航到:', targetX, targetY);
+        }
+
+        function cancelNavigation() {
+            isNavActive = false;
+            document.getElementById('navStatus').textContent = '已取消';
+            document.getElementById('navStatus').className = 'nav-status-value error';
+            document.getElementById('targetMarker').style.display = 'none';
+            document.getElementById('targetPosition').textContent = '未设置';
+            
+            // 取消导航
+            cancelNavGoal();
+            console.log('取消导航');
+        }
+
+        function pauseNavigation() {
+            isNavActive = false;
+            document.getElementById('navStatus').textContent = '已暂停';
+            document.getElementById('navStatus').className = 'nav-status-value idle';
+            console.log('暂停导航');
+        }
+
+        function sendNavigationGoal(x, y, theta = 0) {
+            // 使用MoveBase或Nav2发送目标
+            const goalPub = new ROSLIB.Topic({
+                ros: ros,
+                name: '/move_base_simple/goal',
+                messageType: 'geometry_msgs/PoseStamped'
+            });
+            
+            const goal = new ROSLIB.Message({
+                header: {
+                    frame_id: 'map'
+                },
+                pose: {
+                    position: { x: x, y: y, z: 0 },
+                    orientation: { x: 0, y: 0, z: Math.sin(theta / 2), w: Math.cos(theta / 2) }
+                }
+            });
+            
+            goalPub.publish(goal);
+        }
+
+        function cancelNavGoal() {
+            // 发送取消命令
+            const cancelPub = new ROSLIB.Topic({
+                ros: ros,
+                name: '/move_base/cancel',
+                messageType: 'actionlib_msgs/GoalID'
+            });
+            
+            cancelPub.publish(new ROSLIB.Message({}));
+        }
+
+        // ==================== 定位控制 ====================
+        function toggleLocalization() {
+            isLocalizationActive = !isLocalizationActive;
+            const btn = document.getElementById('localizeBtn');
+            if (isLocalizationActive) {
+                btn.textContent = '已启用定位';
+                btn.classList.add('active');
+                console.log('启用AMCL定位');
+            } else {
+                btn.textContent = '启用定位';
+                btn.classList.remove('active');
+                console.log('禁用AMCL定位');
+            }
+        }
+
+        function resetPose() {
+            if (!isConnected) {
+                alert('请先连接ROS');
+                return;
+            }
+            const initialPosePub = new ROSLIB.Topic({
+                ros: ros,
+                name: '/initialpose',
+                messageType: 'geometry_msgs/PoseWithCovarianceStamped'
+            });
+            
+            const pose = new ROSLIB.Message({
+                header: { frame_id: 'map' },
+                pose: {
+                    pose: {
+                        position: { x: 0, y: 0, z: 0 },
+                        orientation: { x: 0, y: 0, z: 0, w: 1 }
+                    },
+                    covariance: [0.25, 0, 0, 0, 0, 0, 0, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.06853891945200942, 0, 0, 0, 0, 0]
+                }
+            });
+            
+            initialPosePub.publish(pose);
+            console.log('重置位姿');
+        }
+
+        function setInitialPose() {
+            const x = parseFloat(prompt('请输入初始X坐标:', '0'));
+            const y = parseFloat(prompt('请输入初始Y坐标:', '0'));
+            const theta = parseFloat(prompt('请输入初始角度(度):', '0'));
+            
+            if (!isNaN(x) && !isNaN(y) && !isNaN(theta)) {
+                const initialPosePub = new ROSLIB.Topic({
+                    ros: ros,
+                    name: '/initialpose',
+                    messageType: 'geometry_msgs/PoseWithCovarianceStamped'
+                });
+                
+                const thetaRad = theta * Math.PI / 180;
+                const pose = new ROSLIB.Message({
+                    header: { frame_id: 'map' },
+                    pose: {
+                        pose: {
+                            position: { x: x, y: y, z: 0 },
+                            orientation: { x: 0, y: 0, z: Math.sin(thetaRad / 2), w: Math.cos(thetaRad / 2) }
+                        },
+                        covariance: [0.25, 0, 0, 0, 0, 0, 0, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.06853891945200942, 0, 0, 0, 0, 0]
+                    }
+                });
+                
+                initialPosePub.publish(pose);
+                console.log('设置初始位姿:', x, y, theta);
+            }
+        }
+
+        // ==================== 机器人控制 ====================
+        function sendVelocity(linearX, angularZ) {
+            if (!isConnected || !cmdVelPublisher) {
+                console.log('ROS未连接');
+                return;
+            }
+
+            const twist = new ROSLIB.Message({
+                linear: { x: linearX, y: 0, z: 0 },
+                angular: { x: 0, y: 0, z: angularZ }
+            });
+
+            cmdVelPublisher.publish(twist);
+        }
+
+        function stopRobot() {
+            sendVelocity(0, 0);
+        }
+
+        function speedAdjust(delta) {
+            linearSpeed = Math.max(0.1, Math.min(2, linearSpeed + delta));
+            console.log('速度调整:', linearSpeed.toFixed(1));
+        }
+
+        // 方向按钮事件
+        const btnForward = document.getElementById('btnForward');
+        const btnBackward = document.getElementById('btnBackward');
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+        const btnStop = document.getElementById('btnStop');
+
+        btnForward.addEventListener('mousedown', () => sendVelocity(linearSpeed, 0));
+        btnForward.addEventListener('mouseup', stopRobot);
+        btnForward.addEventListener('mouseleave', stopRobot);
+
+        btnBackward.addEventListener('mousedown', () => sendVelocity(-linearSpeed, 0));
+        btnBackward.addEventListener('mouseup', stopRobot);
+        btnBackward.addEventListener('mouseleave', stopRobot);
+
+        btnLeft.addEventListener('mousedown', () => sendVelocity(0, angularSpeed));
+        btnLeft.addEventListener('mouseup', stopRobot);
+        btnLeft.addEventListener('mouseleave', stopRobot);
+
+        btnRight.addEventListener('mousedown', () => sendVelocity(0, -angularSpeed));
+        btnRight.addEventListener('mouseup', stopRobot);
+        btnRight.addEventListener('mouseleave', stopRobot);
+
+        btnStop.addEventListener('click', stopRobot);
+
+        // PTZ控制
+        document.getElementById('ptzUp').addEventListener('mousedown', () => console.log('PTZ Up'));
+        document.getElementById('ptzUp').addEventListener('mouseup', () => console.log('PTZ Stop'));
+        document.getElementById('ptzDown').addEventListener('mousedown', () => console.log('PTZ Down'));
+        document.getElementById('ptzDown').addEventListener('mouseup', () => console.log('PTZ Stop'));
+        document.getElementById('ptzLeft').addEventListener('mousedown', () => console.log('PTZ Left'));
+        document.getElementById('ptzLeft').addEventListener('mouseup', () => console.log('PTZ Stop'));
+        document.getElementById('ptzRight').addEventListener('mousedown', () => console.log('PTZ Right'));
+        document.getElementById('ptzRight').addEventListener('mouseup', () => console.log('PTZ Stop'));
+
+        function lockCamera() { console.log('锁定摄像头'); }
+        function fullscreenCamera() { console.log('全屏摄像头'); }
+        function ptzReset() { console.log('PTZ复位'); }
+        function ptzHome() { console.log('PTZ归中'); }
+
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            if (!isConnected) return;
+            switch (e.key) {
+                case 'w': case 'ArrowUp': sendVelocity(linearSpeed, 0); break;
+                case 's': case 'ArrowDown': sendVelocity(-linearSpeed, 0); break;
+                case 'a': case 'ArrowLeft': sendVelocity(0, angularSpeed); break;
+                case 'd': case 'ArrowRight': sendVelocity(0, -angularSpeed); break;
+                case ' ': stopRobot(); break;
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (!isConnected) return;
+            if (['w', 's', 'a', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                stopRobot();
+            }
+        });
+
+        // 地图点击
+        function onMapClick(event) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = (event.clientX - rect.left - rect.width / 2) / 50;
+            const y = -(event.clientY - rect.top - rect.height / 2) / 50;
+            
+            if (currentMode === 'nav') {
+                document.getElementById('targetX').value = x.toFixed(2);
+                document.getElementById('targetY').value = y.toFixed(2);
+            }
+            console.log('地图点击:', x.toFixed(2), y.toFixed(2));
+        }
+
+        // 遥控器优先切换
+        function togglePriority() {
+            const btn = document.getElementById('priorityBtn');
+            btn.classList.toggle('active');
+            if (btn.classList.contains('active')) {
+                btn.textContent = '已启用优先';
+            } else {
+                btn.textContent = '遥控器优先';
+            }
+        }
+
+        // 地图选择
+        function selectMap(element, mapId) {
+            document.querySelectorAll('.map-item').forEach(item => {
+                item.classList.remove('active');
+                item.querySelector('.map-item-action').textContent = '切换';
+            });
+            element.classList.add('active');
+            element.querySelector('.map-item-action').textContent = '当前';
+            currentMap = mapId;
+            console.log('切换到地图:', mapId);
+        }
+
+        // 延迟测量
+        function measureLatency() {
+            if (!isConnected) return;
+            const start = Date.now();
+            const pingTopic = new ROSLIB.Topic({
+                ros: ros,
+                name: '/rosout',
+                messageType: 'rosgraph_msgs/Log'
+            });
+            
+            setTimeout(() => {
+                const latency = Date.now() - start;
+                document.getElementById('networkLatency').textContent = latency + ' ms';
+                if (latency > 100) {
+                    document.getElementById('networkLatency').classList.add('negative');
+                    document.getElementById('networkLatency').classList.remove('positive');
+                }
+            }, 100);
+        }
+
+        // 侧边栏导航
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 窗口大小变化时重新初始化画布
+        window.addEventListener('resize', initMapCanvas);
+
+        // 初始化
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+string map_name
+string route_name
+string route_json
+---
+bool success
+string message

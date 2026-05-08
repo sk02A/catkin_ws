@@ -1,0 +1,8 @@
+prefix=/home/kian/catkin_ws/install
+
+Name: class_8
+Description: Description of class_8
+Version: 0.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 
